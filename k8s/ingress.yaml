@@ -1,0 +1,25 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: quiz-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/use-regex: "true"
+spec:
+  ingressClassName: nginx
+  rules:
+  - http:
+      paths:
+      - path: /questions
+        pathType: Prefix
+        backend:
+          service:
+            name: question-service
+            port:
+              number: 8000
+      - path: /scores
+        pathType: Prefix
+        backend:
+          service:
+            name: score-service
+            port:
+              number: 8001

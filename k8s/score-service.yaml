@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: score-service
+  labels:
+    app: score-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: score-service
+  template:
+    metadata:
+      labels:
+        app: score-service
+    spec:
+      serviceAccountName: quiz-service-account
+      containers:
+      - name: score-service
+        image: mehdibsd/score-service:latest
+        ports:
+        - containerPort: 8001
+        env:
+        - name: QUESTION_SERVICE_URL
+          value: "http://question-service:8000"
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 5
+          periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: score-service
+spec:
+  selector:
+    app: score-service
+  ports:
+  - protocol: TCP
+    port: 8001
+    targetPort: 8001
+  type: ClusterIP
+
